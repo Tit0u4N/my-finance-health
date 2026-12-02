@@ -25,7 +25,7 @@ owner steps for release 1.
 | macOS signing and notarization secrets in GitHub (§7) | **set** — the six `APPLE_*` secrets exist; the first signed desktop build is still to be confirmed |
 | **Android: anything at all** (§4) | **not checked** — no walkthrough, no Play Console account, no keystore |
 | Windows signing, Tauri updater keys, Turbo remote cache (§6, §7) | not started, all optional for 1.0.0 |
-| Store listings: privacy policy, screenshots, privacy questionnaire (§6) | not started |
+| Store listings: privacy policy, screenshots, privacy questionnaire (§6) | privacy policy written (`docs/privacy-policy.md`, linked from mobile Settings, About); screenshots and questionnaires not started |
 
 Biggest open item before 1.0.0 ships: **Android**.
 

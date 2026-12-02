@@ -160,6 +160,8 @@ const settings = {
     panelSubtitleMobile: 'My Finance Health pour iOS et Android',
     version: 'Version {{version}} · Build local',
     encryptedAtRest: 'Chiffré au repos',
+    legalTitle: 'Mentions légales',
+    privacyPolicy: { label: 'Politique de confidentialité', sub: "Ce que l'app stocke et envoie" },
     facts: {
       storage: { label: 'Stockage', value: 'SQLite, sur cette machine' },
       sync: { label: 'Synchronisation', value: 'Aucune — par conception' },

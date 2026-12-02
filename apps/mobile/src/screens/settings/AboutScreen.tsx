@@ -4,16 +4,20 @@
 
 import { useTranslation } from '@repo/app-core/i18n/useTranslation';
 import { usePlatform } from '@repo/app-core/providers/usePlatform';
-import { ArrowLeft, Lock } from 'lucide-react-native';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ACCENT, SPACING } from '@/theme/tokens';
 import { useColor } from '@/theme/useColor';
 import { Badge } from '@/ui/Badge';
 import { RoundButton } from '@/ui/RoundButton';
 import { SectionGroup } from '@/ui/SectionGroup';
+import { SettingsRow } from '@/ui/SettingsRow';
 
 const VERSION = '1.2.0';
 const FACT_KEYS = ['storage', 'sync', 'telemetry'] as const;
+// Public page that Google Play and the App Store link to as well, so the store listings and the
+// app always point at the same text. Edit docs/privacy-policy.md, never a copy of it.
+const PRIVACY_POLICY_URL = 'https://github.com/Tit0u4N/my-finance-health/blob/main/docs/privacy-policy.md';
 
 type AboutScreenProps = {
   readonly onBack: () => void;
@@ -74,6 +78,20 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
               <Text style={[styles.factValue, { color: colors.foreground }]}>{fact.value}</Text>
             </View>
           ))}
+        </SectionGroup>
+
+        <SectionGroup title={t('settings:about.legalTitle')}>
+          <SettingsRow
+            icon={ShieldCheck}
+            iconColor={colors.pos}
+            onPress={() => {
+              // A failed open (no browser installed) has nothing useful to recover: the URL is
+              // also on the store listing, so the rejection is swallowed instead of crashing.
+              Linking.openURL(PRIVACY_POLICY_URL).catch(() => {});
+            }}
+            subtitle={t('settings:about.privacyPolicy.sub')}
+            title={t('settings:about.privacyPolicy.label')}
+          />
         </SectionGroup>
       </ScrollView>
     </View>
