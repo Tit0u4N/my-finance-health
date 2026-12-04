@@ -263,8 +263,10 @@ Both work with **no secret at all**: builds are then unsigned and Turbo uses the
 only. Each secret below switches one thing on. Add them at GitHub → repository Settings → Secrets and
 variables → Actions.
 
-Neither workflow builds the mobile app (only a Metro JS export as a sanity check). iOS and Android
-binaries are built and submitted with EAS (§3), whose credentials live at expo.dev, not in GitHub.
+`mobile.yml` queues the iOS and Android production builds on EAS at every push to `main` that touches
+the mobile app or the packages (Actions → Mobile → Run workflow builds on demand). The binaries are built
+on Expo's servers with the credentials stored at expo.dev; GitHub only needs `EXPO_TOKEN`. Without it the
+workflow skips with a warning. Submission to the stores stays manual (§3).
 
 **Currently set in GitHub (checked 2026-11-13, secrets added 2026-11-12):** `APPLE_CERTIFICATE`,
 `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`.
@@ -282,6 +284,7 @@ exactly the six `APPLE_*` names above, so the macOS signing step turns on by its
 | `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | secrets | Apple ID email, app-specific password from appleid.apple.com, Team ID (§5) | notarization; only used when the certificate is set |
 | `WINDOWS_CERTIFICATE` | secret | code-signing certificate (§5) as `.pfx`, then base64: `[Convert]::ToBase64String([IO.File]::ReadAllBytes('cert.pfx'))` | signed Windows installers |
 | `WINDOWS_CERTIFICATE_PASSWORD` | secret | the `.pfx` password | goes with `WINDOWS_CERTIFICATE` |
+| `EXPO_TOKEN` | secret | expo.dev → Account settings → Access tokens (a robot token of the `titoucharless-team` account) | EAS production builds on every push to `main` (`mobile.yml`) |
 | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secrets | content of `~/.tauri/my-finance-health.key` and its password (§6) | signed updater payloads and `latest.json` on tagged releases (desktop auto-update) |
 
 Certificates sold since mid-2023 usually keep their key in hardware or a cloud service and cannot be
@@ -317,6 +320,7 @@ Optional / later:
 - [x] Tauri updater key pair (§6)
 - [ ] `TAURI_SIGNING_*` CI secrets (§7), which turn desktop auto-update on
 - [ ] Vercel Remote Cache: `TURBO_TOKEN` secret + `TURBO_TEAM` variable (§7)
+- [ ] `EXPO_TOKEN` CI secret (§7), which turns on the EAS builds on `main`
 
 Not in release 1 (see `start-roadmap.md` §17): online mode and API hosting, per-user authentication,
 journal merge across devices, local ↔ online sync, several workspaces open at once.

@@ -1,0 +1,76 @@
+name: Mobile
+
+# Store builds of apps/mobile on EAS (CONTRIBUTING.md § Releases). A push to `main` is a release landing,
+# so it queues production builds for iOS and Android; the binaries are built on Expo's servers, not here.
+# The job only queues the builds (`--no-wait`): follow them at expo.dev, where the signing credentials
+# also live. Needs the `EXPO_TOKEN` secret (expo.dev → Account settings → Access tokens).
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - packages/**
+      - bun.lock
+      - package.json
+      - .github/workflows/mobile.yml
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        options: [all, ios, android]
+        default: all
+      profile:
+        description: EAS build profile (apps/mobile/eas.json)
+        type: choice
+        options: [production, preview]
+        default: production
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  eas-build:
+    name: eas build
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check for the Expo token
+        id: token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::EXPO_TOKEN is not set: no EAS build was queued (docs/owner-setup.md §7)."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.present == 'true'
+
+      - uses: ./.github/actions/setup
+        if: steps.token.outputs.present == 'true'
+
+      - uses: expo/expo-github-action@v9
+        if: steps.token.outputs.present == 'true'
+        with:
+          eas-version: latest
+          packager: bun
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Queue EAS builds
+        if: steps.token.outputs.present == 'true'
+        working-directory: apps/mobile
+        env:
+          EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+        run: >-
+          eas build
+          --platform ${{ inputs.platform || 'all' }}
+          --profile ${{ inputs.profile || 'production' }}
+          --non-interactive
+          --no-wait
