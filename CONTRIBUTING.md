@@ -87,15 +87,15 @@ Conventional Commit types tell you which bump a release needs: any `!` (breaking
 Full builds are expensive (web/desktop Vite builds, Metro export, and Tauri bundles on four
 platforms), so they only run when a release is about to land on `main`:
 
-| Event | lint · typecheck · test | `build` + `bundle` | Desktop bundles (Tauri) |
-|---|---|---|---|
-| PR into `release/<major>` | ✅ (affected packages) | — | — |
-| Push to `release/<major>` | ✅ | — | — |
-| PR `release/*` or `hotfix/*` → `main` | ✅ | ✅ | ✅ (when desktop or packages changed) |
-| Push to `main` | ✅ | ✅ | ✅ (warms the caches for the next release) |
-| Tag `v*` | — | — | ✅ + **draft** GitHub release |
+| Event | lint · typecheck · test | `build` + `bundle` | Desktop bundles (Tauri) | Mobile store builds (EAS) |
+|---|---|---|---|---|
+| PR into `release/<major>` | ✅ (affected packages) | — | — | — |
+| Push to `release/<major>` | ✅ | — | — | — |
+| PR `release/*` or `hotfix/*` → `main` | ✅ | ✅ | ✅ (when desktop or packages changed) | — |
+| Push to `main` | ✅ | ✅ | ✅ (warms the caches for the next release) | ✅ iOS + Android `production` (when mobile or packages changed) |
+| Tag `v*` | — | — | ✅ + **draft** GitHub release | — |
 
-Desktop bundles can still be built on demand from any branch: Actions → Desktop → Run workflow.
+Desktop bundles and EAS builds can still be started on demand from any branch: Actions → Desktop (or Mobile) → Run workflow.
 
 ### Cutting a release (minor or patch)
 
@@ -122,7 +122,8 @@ Desktop bundles can still be built on demand from any branch: Actions → Deskto
    ```
 
 4. The tag builds the desktop bundles and creates a **draft** GitHub release with generated notes:
-   review it, then publish it. Mobile store builds go through EAS ([docs/owner-setup.md](docs/owner-setup.md) §3).
+   review it, then publish it. Mobile store builds were already queued on EAS by the merge into `main`
+   (`mobile.yml`); submit them to the stores from expo.dev ([docs/owner-setup.md](docs/owner-setup.md) §3).
 5. `release/1` keeps going: the next PRs target it as before.
 
 ### Starting a new major
